@@ -1,5 +1,4 @@
 **1.create database**
-
 `<1>sudo su to root `
 `<2>su postgres `
 `<3>psql connects to postgresql `
