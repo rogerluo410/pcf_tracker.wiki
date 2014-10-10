@@ -1,11 +1,11 @@
- mysql relative occurred   
+###  mysql relative occurred   
 sudo apt-get install mysql-dev   
 
- nokogiri relative occurred 
+###  nokogiri relative occurred 
 
 sudo apt-get install libxml2-dev 
 sudo apt-get install libxslt-dev 
 
- postgresql relative occurred
+###  postgresql relative occurred
 sudo apt-get install  libpq-f*   
 
