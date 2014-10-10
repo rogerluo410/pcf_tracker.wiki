@@ -1,4 +1,4 @@
-** --unit test**  
+**Unit test**
 <1>Add rspec-rails to both the :development and :test groups in the Gemfile:  
 `group :development, :test do`  
   `gem 'rspec-rails', '~> 2.0'`  
@@ -11,13 +11,13 @@ Download and install by running:
 To run your specs, use the rspec command:  
 `bundle exec rspec`  
 
-# Run only model specs  
+Run only model specs  
 `bundle exec rspec spec/models`  
 
-# Run only specs for AccountsController  
+Run only specs for AccountsController  
 `bundle exec rspec spec/controllers/accounts_controller_spec.rb`  
 
---Before test :  
+Before test :  
 `rake db:test:prepare`  
 `rake RAILS_ENV=production db:schema:load`  
 --Change environment:   
@@ -34,11 +34,11 @@ Loading production environment (Rails 3.2.13)
 
 #Testing steps for Pcf_Tracker  
 
-#1.git pull latest code  
+1.git pull latest code  
 
-#2.bundle install  
+2.bundle install  
 
-#3.run script 'build_test.sh'   
+3.run script 'build_test.sh'   
    command:  ./build_test.sh   
      
-#4 see coverage at ./pcf_scotzilla/Pcf_Tracker/coverage/index.html   
+4 see coverage at ./pcf_scotzilla/Pcf_Tracker/coverage/index.html   
