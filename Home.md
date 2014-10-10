@@ -8,4 +8,4 @@ Command of access Pivotal :
 
 port correspondence       :  
 `vim /etc/hosts`  
-127.0.0.1       localhost scotzilla.greenplum.com (add 'scotzilla.greenplum.com' behind 'localhost')   
+edit : 127.0.0.1       localhost scotzilla.greenplum.com (add 'scotzilla.greenplum.com' behind 'localhost')   
