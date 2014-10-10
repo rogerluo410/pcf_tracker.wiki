@@ -1,4 +1,4 @@
-**Unit test**
+**Unit test**  
 <1>Add rspec-rails to both the :development and :test groups in the Gemfile:  
 `group :development, :test do`  
   `gem 'rspec-rails', '~> 2.0'`  
@@ -26,7 +26,7 @@ Loading development environment (Rails 3.2.13)
 1.9.3-p484 :001 > Rails.env  
 => "development"   
 1.9.3-p484 :004 > quit  
-# RAILS_ENV=production rails console   
+`RAILS_ENV=production rails console `  
 Loading production environment (Rails 3.2.13)  
 1.9.3-p484 :001 > Rails.env  
 => "production"  
@@ -39,6 +39,6 @@ Loading production environment (Rails 3.2.13)
 2.bundle install  
 
 3.run script 'build_test.sh'   
-   command:  ./build_test.sh   
+  `./build_test.sh   `
      
 4 see coverage at ./pcf_scotzilla/Pcf_Tracker/coverage/index.html   
