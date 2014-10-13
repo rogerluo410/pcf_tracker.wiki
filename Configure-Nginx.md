@@ -6,6 +6,7 @@
 
 start nginx server : sudo /opt/nginx/sbin/nginx   
            default : /etc/init.d/nginx start  or service nginx start   
+
 nginx.conf : Inside of /opt/nginx/conf   [default : /etc/nginx/...]  
 `server { `  
   `listen 80;  `  
