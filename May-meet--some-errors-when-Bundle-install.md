@@ -1,3 +1,4 @@
+**sudo apt-get update**
 **mysql relative occurred**   
 `sudo apt-get install mysql-dev`   
 
