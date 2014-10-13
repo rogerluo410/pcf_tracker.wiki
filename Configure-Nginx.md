@@ -6,10 +6,10 @@
 
 start nginx server : sudo /opt/nginx/sbin/nginx  
 nginx.conf : Inside of /opt/nginx/conf  
-`server { `
-  `listen 80;  `
-  `passenger_enabled on;  `
-  `root /home/roger/pcf_tracker/public  `
-  `rails_env production;  `
-  `...  `
- `}  `
+`server { `  
+  `listen 80;  `  
+  `passenger_enabled on;  `  
+  `root /home/roger/pcf_tracker/public  `  
+  `rails_env production;  `  
+  `...  `  
+ `}  `  
