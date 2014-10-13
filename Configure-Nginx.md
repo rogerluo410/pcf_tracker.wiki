@@ -4,4 +4,12 @@
 深入理解nginx反向代理          : http://yangrong.blog.51cto.com/6945369/1297507
 
 
-start nginx server : sudo /opt/nginx/sbin/nginx
+start nginx server : sudo /opt/nginx/sbin/nginx  
+nginx.conf : Inside of /opt/nginx/conf  
+`server { `
+  `listen 80;  `
+  `passenger_enabled on;  `
+  `root /home/roger/pcf_tracker/public  `
+  `rails_env production;  `
+  `...  `
+ `}  `
