@@ -4,8 +4,9 @@
 深入理解nginx反向代理          : http://yangrong.blog.51cto.com/6945369/1297507
 
 
-start nginx server : sudo /opt/nginx/sbin/nginx  
-nginx.conf : Inside of /opt/nginx/conf  
+start nginx server : sudo /opt/nginx/sbin/nginx   
+           default : /etc/init.d/nginx start  or service nginx start   
+nginx.conf : Inside of /opt/nginx/conf   [default : /etc/nginx/...]  
 `server { `  
   `listen 80;  `  
   `passenger_enabled on;  `  
