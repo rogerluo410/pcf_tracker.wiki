@@ -31,19 +31,19 @@ before import or export , use `sudo su postgres`
 Backup Script :  
 `#! /bin/bash  `
 
-`database_name=""  `
-`backup_name=""  `
-`if [ -z "$database_name" ] && [ -z "$backup_name" ]; then  `
-       `echo "Usage: $(basename ) <database name> <backup name>"  `
-       `exit 11  `
-`fi  `
+`database_name="$1"  `  
+`backup_name="$2"  `  
+`if [ -z "$database_name" ] && [ -z "$backup_name" ]; then  `  
+       `echo "Usage: $(basename ) <database name> <backup name>"  `  
+       `exit 11  `  
+`fi  `  
 
-`fail_if_error() {  `
-   `[  != 0 ]  && {  `
-    `unset PASSPHRASE  `
-    `exit 10  `
-   `}  `
-`}  `
+`fail_if_error() {  `  
+   `[  != 0 ]  && {  `  
+    `unset PASSPHRASE  `  
+    `exit 10  `  
+   `}  `  
+`}  `  
 
 `#Generate a passphrase  `
 `export PASSPHRASE=$(head -c 500 /dev/urandom | tr -dc a-z0-9A-Z | head -c 128; echo)  `
