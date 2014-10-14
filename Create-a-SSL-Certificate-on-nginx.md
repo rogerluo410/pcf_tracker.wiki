@@ -27,6 +27,6 @@ After generate files of .key & .crt , just modify nginx.conf file so that we can
 `}`  
 `server {`  
 `listen 80;`  
-`server_name localhost; #local host ip`  
-`rewrite ^ https://$server_name$request_uri? permanent;`  
+`#server_name localhost; #local host ip`  
+`rewrite ^ https://$host$request_uri? permanent;`  
 `}`  
