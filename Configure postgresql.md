@@ -26,5 +26,6 @@ After editing,restart postgres service under root user or postgres user : /etc/i
 **3. rake db:migrate , import tables into database created by us**  
 
 **4.Import data backup**  
+before import or export , use `sudo su postgres`  
 备份数据命令:pg_dump -h localhost -U 用户名 数据库名 > 备份文件名  
 还原数据命令: psql -h localhost -U 用户名 -d 数据库名 < 备份的文件名  
