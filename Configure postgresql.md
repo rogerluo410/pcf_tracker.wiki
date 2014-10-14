@@ -23,9 +23,30 @@ Example:
 
 After editing,restart postgres service under root user or postgres user : /etc/init.d/postgres restart  
 
-**3. rake db:migrate , import tables into database created by us**  
-
-**4.Import data backup**  
+**3.Import data backup**  
 before import or export , use `sudo su postgres`  
 备份数据命令:pg_dump -h localhost -U 用户名 数据库名 > 备份文件名  
 还原数据命令: psql -h localhost -U 用户名 -d 数据库名 < 备份的文件名  
+
+Backup Script :  
+`#! /bin/bash  `
+
+`database_name=""  `
+`backup_name=""  `
+`if [ -z "$database_name" ] && [ -z "$backup_name" ]; then  `
+       `echo "Usage: $(basename ) <database name> <backup name>"  `
+       `exit 11  `
+`fi  `
+
+`fail_if_error() {  `
+   `[  != 0 ]  && {  `
+    `unset PASSPHRASE  `
+    `exit 10  `
+   `}  `
+`}  `
+
+`#Generate a passphrase  `
+`export PASSPHRASE=$(head -c 500 /dev/urandom | tr -dc a-z0-9A-Z | head -c 128; echo)  `
+
+`pg_dump  $database_name > $backup_name  `
+`fail_if_error $?  `
