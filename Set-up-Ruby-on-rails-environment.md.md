@@ -1,4 +1,4 @@
-Set Up Guide :
+Set Up Guide :   
 (1). install ruby via rvm  
 ```
 sudo apt-get update  
