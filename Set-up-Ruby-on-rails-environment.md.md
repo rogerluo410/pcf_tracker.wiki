@@ -35,22 +35,25 @@ set up git : https://help.github.com/articles/set-up-git/
 generate ssh key, add the key into git.eng.vmware.com  
 git clone ssh://git@git.eng.vmware.com/pcf_scotzilla.git  
 cd pcf_scotzilla/Pcf_Tracker  
+```
 
 **may occur when bundle :   
+```
+1. mysql relative occurred:  
+   sudo apt-get install mysql-dev  
 
-mysql relative occurred  
-sudo apt-get install mysql-dev  
+2. nokogiri relative occurred:  
+   sudo apt-get install libxml2-dev  
+   sudo apt-get install libxslt-dev  
 
-nokogiri relative occurred  
-sudo apt-get install libxml2-dev  
-sudo apt-get install libxslt-dev  
+3. postgresql relative occurred:   
+   sudo apt-get install libpq-f*   
 
-postgresql relative occurred  
-sudo apt-get install libpq-f*  
+Installing gems:  
+     bundle install   
 
-bundle install  
-
-rake db:create:all  
+Creating database model:  
+rake db:create:all    
 ```
 4. install nginx  
 ```
@@ -58,14 +61,15 @@ gem install passenger
 sudo apt-get install libcurl4-openssl-dev  
 rvmsudo passenger-install-nginx-module  
 sudo vim /opt/nginx/conf/nginx.conf  
-###############################  
+
 ```
+###############################  
 server {
 listen 80;
 server_name localhost;
 + root /home/devops/Pcf_Tracker/public; # <--- be sure to point to 'public'!
 + passenger_enabled on;
-+ rails_env production;
++ rails_env production;  
 
 # location / {
 # root html;
