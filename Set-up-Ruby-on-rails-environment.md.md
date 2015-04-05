@@ -63,7 +63,7 @@ rvmsudo passenger-install-nginx-module
 sudo vim /opt/nginx/conf/nginx.conf  
 
 ```
-###############################  
+ 
 server {
 listen 80;
 server_name localhost;
@@ -75,7 +75,7 @@ server_name localhost;
 # root html;
 # index index.html index.htm;
 # }
-###############################
+
 ``` 
 sudo /opt/nginx/sbin/nginx  
 
