@@ -1,5 +1,5 @@
 Set Up Guide :
-1. install ruby via rvm  
+(1). install ruby via rvm  
 ```
 sudo apt-get update  
 sudo apt-get install curl  
@@ -9,7 +9,7 @@ rvm install 1.9.3
 rvm use 1.9.3 --default  
 ```
 
-2. install DB postgresql  
+(2). install DB postgresql  
 ```
 sudo apt-get install postgresql mysql-server mysql-dev*  
 sudo vim /etc/postgresql/[postgres_version]/main/pg_hba.conf  
@@ -28,7 +28,7 @@ psql -d pcf_production
 \q  quit   
 ```
 
-3. git clone & set up repo    
+(3). git clone & set up repo    
 ```
 sudo apt-get install git  
 set up git : https://help.github.com/articles/set-up-git/  
@@ -39,14 +39,14 @@ cd pcf_scotzilla/Pcf_Tracker
 
 **may occur when bundle :   
 ```
-1. mysql relative occurred:  
+<1>. mysql relative occurred:  
    sudo apt-get install mysql-dev  
 
-2. nokogiri relative occurred:  
+<2>. nokogiri relative occurred:  
    sudo apt-get install libxml2-dev  
    sudo apt-get install libxslt-dev  
 
-3. postgresql relative occurred:   
+<3>. postgresql relative occurred:   
    sudo apt-get install libpq-f*   
 
 Installing gems:  
@@ -55,7 +55,8 @@ Installing gems:
 Creating database model:  
 rake db:create:all    
 ```
-4. install nginx  
+
+(4). install nginx  
 ```
 gem install passenger  
 sudo apt-get install libcurl4-openssl-dev  
@@ -79,7 +80,7 @@ server_name localhost;
 sudo /opt/nginx/sbin/nginx  
 
 
-5. export & import DB  
+(5). export & import DB  
 pg_dump -h localhost -U username dbname > db.sql  
 psql -h localhost -U username -d dbname < db.sql  
 
