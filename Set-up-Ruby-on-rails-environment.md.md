@@ -10,9 +10,9 @@ rvm use 1.9.3 --default
 ```
 Installing rails on ubuntu:  
 sudo apt-get install rails  
-
+------------------------------------------
 maybe some errors occurred:  
-**Could not find gem 'jquery-rails (&gt;= 0) ruby'**  
+Could not find gem 'jquery-rails (&gt;= 0) ruby':  
 ```
 创建项目时遇到这个问题：Could not find gem 'jquery-rails (&gt;= 0) ruby' in any of the gem sources listed in your Gemfile，查了下，原因是还是因为ruby官网被墙了，只要按照http://ruby.taobao.org/所描述，修改
 
@@ -28,7 +28,7 @@ gem 'rails', '3.1.1'
 ```
 > http://vslimit.iteye.com/blog/1490000  
 
-**Could not find a JavaScript runtime.**  
+Could not find a JavaScript runtime.  
 ```
 使用rails new demo命令创建了一个名字为demo的项目，然后在demo/script目录下执行rails server命令，结果打印出了一堆错误信息。错误信息如下：
 
@@ -41,6 +41,8 @@ execjs 还需要后端才能处理，想简单解决可以加上这个 Gem
 gem 'therubyracer'
 ```
 > https://ruby-china.org/topics/1605  
+
+
   
 (2). install DB postgresql  
 ```
