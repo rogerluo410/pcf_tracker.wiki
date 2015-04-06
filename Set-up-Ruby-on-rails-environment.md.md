@@ -10,8 +10,8 @@ rvm use 1.9.3 --default
 ```
 Installing rails on ubuntu:  
 sudo apt-get install rails  
-------------------------------------------
-maybe some errors occurred:  
+
+maybe some errors occurred when use rails :  
 Could not find gem 'jquery-rails (&gt;= 0) ruby':  
 ```
 创建项目时遇到这个问题：Could not find gem 'jquery-rails (&gt;= 0) ruby' in any of the gem sources listed in your Gemfile，查了下，原因是还是因为ruby官网被墙了，只要按照http://ruby.taobao.org/所描述，修改
