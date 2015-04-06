@@ -8,7 +8,40 @@ source /home/[username]/.rvm/scripts/rvm
 rvm install 1.9.3  
 rvm use 1.9.3 --default  
 ```
+Installing rails on ubuntu:  
+sudo apt-get install rails  
 
+maybe some errors occurred:  
+**Could not find gem 'jquery-rails (&gt;= 0) ruby'**  
+```
+创建项目时遇到这个问题：Could not find gem 'jquery-rails (&gt;= 0) ruby' in any of the gem sources listed in your Gemfile，查了下，原因是还是因为ruby官网被墙了，只要按照http://ruby.taobao.org/所描述，修改
+
+
+如果你是用 Bundle (Rails 项目)
+修改你的 Gemfile 将 http://rubygems.org 改为 http://ruby.taobao.org/
+
+source 'http://ruby.taobao.org/'
+
+gem 'rails', '3.1.1'
+ 
+然后进入项目目录，运行命令：$bundle install即可
+```
+> http://vslimit.iteye.com/blog/1490000  
+
+**Could not find a JavaScript runtime.**  
+```
+使用rails new demo命令创建了一个名字为demo的项目，然后在demo/script目录下执行rails server命令，结果打印出了一堆错误信息。错误信息如下：
+
+/home/xudong/.rvm/gems/ruby-1.8.7-p358/gems/execjs-1.3.0/lib/execjs/runtimes.rb:50:in `autodetect': Could not find a JavaScript runtime. See https://github.com/sstephenson/execjs for a list of available runtimes. (ExecJS::RuntimeUnavailable)
+```
+solution:  
+```
+execjs 还需要后端才能处理，想简单解决可以加上这个 Gem
+
+gem 'therubyracer'
+```
+> https://ruby-china.org/topics/1605  
+  
 (2). install DB postgresql  
 ```
 sudo apt-get install postgresql mysql-server mysql-dev*  
