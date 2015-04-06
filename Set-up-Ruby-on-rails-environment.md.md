@@ -42,7 +42,9 @@ gem 'therubyracer'
 ```
 > https://ruby-china.org/topics/1605  
 
-
+Installing Ruby on rails IDE: Rubymine:  
+> http://makandracards.com/makandra/879-install-rubymine-under-ubuntu  
+> http://blog.csdn.net/mutouyihao/article/details/6906646  破解码
   
 (2). install DB postgresql  
 ```
