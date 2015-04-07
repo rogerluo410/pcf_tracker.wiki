@@ -9,7 +9,12 @@ rvm install 1.9.3
 rvm use 1.9.3 --default  
 ```
 Installing rails on ubuntu:  
-sudo apt-get install rails  
+sudo apt-get install rails  --单独安装，rubymine不可以使用此rails
+
+sudo gem install rails      --安装到当前ruby的gem中，rubymine可以使用此rails
+可能遇到的错误:  
+ZLib Missing?   -- sudo apt-get install zlib1g-dev  
+
 
 maybe some errors occurred when use rails :  
 Could not find gem 'jquery-rails (&gt;= 0) ruby':  
