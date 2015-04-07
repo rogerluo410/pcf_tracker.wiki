@@ -1,4 +1,5 @@
 > http://www.bonusbits.com/main/HowTo:Install_Rubymine_on_Ubuntu  
+> https://www.jetbrains.com/ruby/quickstart/  --quick start of Rubymine  
 
 **Download RubyMine** 
 
