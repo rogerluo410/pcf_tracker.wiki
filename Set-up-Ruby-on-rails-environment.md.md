@@ -86,6 +86,9 @@ cd pcf_scotzilla/Pcf_Tracker
 <3>. postgresql relative occurred:   
    sudo apt-get install libpq-f*   
 
+<4>. sqlite3 relative occurred:   
+   sudo apt-get install libsqlite3-dev   --安装sqlite3开发库 
+
 Installing gems:  
      bundle install   
 
@@ -120,5 +123,4 @@ sudo /opt/nginx/sbin/nginx
 (5). export & import DB  
 pg_dump -h localhost -U username dbname > db.sql  
 psql -h localhost -U username -d dbname < db.sql  
-
 
