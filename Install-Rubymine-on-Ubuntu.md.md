@@ -1,3 +1,5 @@
+> http://www.bonusbits.com/main/HowTo:Install_Rubymine_on_Ubuntu  
+
 **Download RubyMine** 
 
 http://www.jetbrains.com/ruby/download/  
