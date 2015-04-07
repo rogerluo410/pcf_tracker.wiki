@@ -160,7 +160,7 @@ private
 
 注意，在 create 动作中，如果保存失败，调用的是 render 方法而不是 redirect_to 方法。用 render 方法才能在保存失败后把 @article 对象传给 new 动作的视图。渲染操作和表单提交在同一次请求中完成；而 redirect_to 会让浏览器发起一次新请求。  
 
-** redirect_to @article  #What this means? **  
+**redirect_to @article  #What this means?**  
 ```
 redirect_to documentation
 
@@ -241,3 +241,20 @@ http://guides.ruby-china.org/routing.html  --路由全解
    end
 ```
 
+7 安全
+------------------------
+Rails 提供了一种简单的 HTTP 身份认证机制可以避免出现这种情况。  
+
+在 ArticlesController 中，我们要用一种方法禁止未通过认证的用户访问其中几个动作。我们需要的是 http_basic_authenticate_with 方法，通过这个方法的认证后才能访问所请求的动作。  
+
+要使用这个身份认证机制，需要在 ArticlesController 控制器的顶部调用 http_basic_authenticate_with 方法。除了 index 和 show 动作，访问其他动作都要通过认证，所以在 app/controllers/articles_controller.rb 中，要这么做：  
+```
+class ArticlesController < ApplicationController
+ 
+  http_basic_authenticate_with name: "dhh", password: "secret", except: [:index, :show]
+ 
+  def index
+    @articles = Article.all
+  end
+```
+其他的身份认证方法也可以在 Rails 程序中使用。其中两个比较流行的是 Devise 引擎和 Authlogic gem .  
