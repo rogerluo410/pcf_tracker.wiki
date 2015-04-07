@@ -4,7 +4,8 @@ Active Record         : http://guides.rubyonrails.org/active_record_querying.htm
 Ruby guide            : http://www.kuqin.com/rubycndocument/index.html   http://apidock.com/ruby/ (API)   
 Rails API             : http://api.rubyonrails.org/  
 
-1.  Creating a controller with a action:  
+1.  Creating a controller with a action:
+------------------------------------------  
 `rails generate controller welcome index`   
 `rails g controller articles`  
 
@@ -33,12 +34,10 @@ edit_article GET    /articles/:id/edit(.:format) articles#edit
 
  ```
 
-Unknown Action
-----------------------------
+**Unknown Action**  
 Dont define a certain `Action` in a Controller.  
 
-Template is missing
-----------------------------
+**Template is missing**  
 产生这个错误的原因是，Rails 希望这样的常规动作有对应的视图，用来显示内容。没有视图可用，Rails 就报错了。  
 ```
 Missing template articles/new, application/new with {locale:[:en], formats:[:html], handlers:[:erb, :builder, :coffee]}. Searched in: * "/path/to/blog/app/views"  
@@ -52,6 +51,7 @@ Missing template articles/new, application/new with {locale:[:en], formats:[:htm
 ```
 
 2. Creating Model  
+----------------------------------------------
 `rails generate model Article title:string text:text`  
 
 rails generate model 命令会在 db/migrate 文件夹中生成一个数据库迁移文件。迁移是一个 Ruby 类，能简化创建和修改数据库结构的操作。Rails 使用 rake 任务运行迁移，修改数据库结构后还能撤销操作。迁移的文件名中有个时间戳，这样能保证迁移按照创建的时间顺序运行。  
