@@ -13,3 +13,7 @@ it is more complex to manage integrity between db metadata and file system data
 it is difficult (within the context of a web application) to guarantee data has been flushed to disk on the filesystem
 ```
 > http://stackoverflow.com/questions/3748/storing-images-in-db-yea-or-nay  
+
+2.怎么防止sql注入式攻击？
+
+3.soap ， restful 这些概念？ 
