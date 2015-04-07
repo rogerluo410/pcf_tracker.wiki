@@ -1,13 +1,15 @@
 Rails guide           : http://guides.rubyonrails.org/getting_started.html   http://guides.ruby-china.org/
 Rails building blocks : http://blog.csdn.net/column/details/ruby-on-rails-core.html  
 Active Record         : http://guides.rubyonrails.org/active_record_querying.html  
-Ruby guide            : http://www.kuqin.com/rubycndocument/index.html   http://apidock.com/ruby/ (API)   
+Ruby guide            : http://www.kuqin.com/rubycndocument/index.html   http://apidock.com/ruby/ (API) 
+                        http://ruby-doc.com/docs/ProgrammingRuby/    
 Rails API             : http://api.rubyonrails.org/  
 
 1.  Creating a controller with a action:
 ------------------------------------------  
 `rails generate controller welcome index`   
 `rails g controller articles`  
+**在 Ruby 中，方法分为 public、private 和 protected 三种，只有 public 方法才能作为控制器的动作 **   
 
  资源可以被创建、读取、更新和删除，这些操作简称 CRUD。  
  Rails 提供了一个 resources 方法，可以声明一个符合 REST 架构的资源。创建文章资源后，config/routes.rb 文件   
@@ -19,6 +21,8 @@ Rails API             : http://api.rubyonrails.org/
   root 'welcome#index'
 end
  ```
+View routes:     
+`rake routes`  
  ```
   $ bin/rake routes
       Prefix Verb   URI Pattern                  Controller#Action
@@ -38,7 +42,7 @@ edit_article GET    /articles/:id/edit(.:format) articles#edit
 Dont define a certain `Action` in a Controller.  
 
 **Template is missing**  
-产生这个错误的原因是，Rails 希望这样的常规动作有对应的视图，用来显示内容。没有视图可用，Rails 就报错了。  
+产生这个错误的原因是，Rails 希望这样的常规动作有对应的视图，用来显示内容。没有视图可用，Rails 就报错了(Every action has a corresponding view page[视图模板])。  
 ```
 Missing template articles/new, application/new with {locale:[:en], formats:[:html], handlers:[:erb, :builder, :coffee]}. Searched in: * "/path/to/blog/app/views"  
 
@@ -71,13 +75,90 @@ end
 ```
 运行迁移后，会创建 articles 表，以及一个字符串字段和文本字段。同时还会创建两个时间戳字段，用来跟踪记录的创建时间和更新时间。  
 使用 rake 命令运行迁移：  `rake db:migrate`  
+`rake db:migrate` , import tables into database created by us --数据迁移
+`rake db:seed`      --数据迁移中的常量，可以在migrate之后执行
+
+
+3. Saving data in Controller  
+--------------------------------
+```
+def create
+  @article = Article.new(params[:article])
+ 
+  @article.save
+  redirect_to @article
+end
+```
+在 Rails 中，每个模型可以使用各自的属性初始化，自动映射到数据库字段上。create 动作中的第一行就是这个目的（还记得吗，params[:article] 就是我们要获取的属性）。@article.save 的作用是把模型保存到数据库中。保存完后转向 show 动作。稍后再编写 show 动作。  @article.save 返回一个布尔值，表示保存是否成功。  
+
+4. Showing data on Page  
+-------------------------
+我们在 rake routes 的输出中看到，show 动作的路由是：  
+```
+article GET    /articles/:id(.:format)      articles#show
+```
+我们要在 app/controllers/articles_controller.rb 文件中添加 show 动作，以及相应的视图文件:  
+```
+def show
+  @article = Article.find(params[:id])
+end
+```
+有几点要注意。我们调用 Article.find 方法查找想查看的文章，传入的参数 params[:id] 会从请求中获取 :id 参数。我们还把文章对象存储在一个实例变量中（以 @ 开头的变量），只有这样，变量才能在视图中使用。  
+
+然后，新建 app/views/articles/show.html.erb 文件，写入下面的代码：  
+```
+  <p>
+  <strong>Title:</strong>
+  <%= @article.title %>
+</p>
+ 
+<p>
+  <strong>Text:</strong>
+  <%= @article.text %>
+</p>
+```
+
+5. Adding data validation  
+--------------------------
+Article 类继承自 ActiveRecord::Base。Active Record 提供了很多功能，包括：基本的数据库 CRUD 操作，数据验证，复杂的搜索功能，以及多个模型之间的关联。  
+```
+class Photo < ActiveRecord::Base
+  attr_accessible :photo_name, :photo_addr, :photo_code, :photo_desc
+end
+```
+Rails 为模型提供了很多方法，用来验证传入的数据。打开 app/models/photo.rb 文件，修改成:  
+```
+class Article < ActiveRecord::Base
+  validates :title, presence: true,
+                    length: { minimum: 5 }
+end
+```
+添加的这段代码可以确保每篇文章都有一个标题，而且至少有五个字符。在模型中可以验证数据是否满足多种条件，包括：字段是否存在、是否唯一，数据类型，以及关联对象是否存在。  
+
+`添加数据验证后，如果把不满足验证条件的文章传递给 @article.save，会返回 false。` 打开 app/controllers/articles_controller.rb 文件，会发现，我们还没在 create 动作中检查 @article.save 的返回结果。如果保存失败，应该再次显示表单。为了实现这种功能，请打开 app/controllers/articles_controller.rb 文件，把 new 和 create 动作改成：
+```
+def new
+  @article = Article.new
+end
+ 
+def create
+  @article = Article.new(article_params)
+ 
+  if @article.save
+    redirect_to @article
+  else
+    render 'new' #渲染new 这个Action的视图
+  end
+end
+ 
+private
+  def article_params
+    params.require(:article).permit(:title, :text)
+  end 
+```
+在 new 动作中添加了一个实例变量 @article。稍后你会知道为什么要这么做。
+
+注意，在 create 动作中，如果保存失败，调用的是 render 方法而不是 redirect_to 方法。用 render 方法才能在保存失败后把 @article 对象传给 new 动作的视图。渲染操作和表单提交在同一次请求中完成；而 redirect_to 会让浏览器发起一次新请求。  
 
 
 
-
-`rake db:migrate` , import tables into database created by us  
-
-`rake db:seed`  
-
-View routes   
-`rake routes`
