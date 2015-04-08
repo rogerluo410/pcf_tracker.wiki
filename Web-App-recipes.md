@@ -14,6 +14,18 @@ it is difficult (within the context of a web application) to guarantee data has 
 ```
 > http://stackoverflow.com/questions/3748/storing-images-in-db-yea-or-nay  
 
-2.怎么防止sql注入式攻击？
+2.怎么防止sql注入式攻击 in Ruby？  
+```
+From: http://guides.rubyonrails.org/active_record_querying.html#pure-string-conditions
+
+This code
+
+....("orders_count = ?", params[:orders])
+is highly preferable to this code:
+
+....("orders_count = #{params[:orders]}")
+because of argument safety. Putting the variable directly into the conditions string will pass the variable to the database as-is. This means that it will be an unescaped variable directly from a user who may have malicious intent. If you do this, you put your entire database at risk because once a user finds out he or she can exploit your database they can do just about anything to it. Never ever put your arguments directly inside the conditions string.  
+```
+> http://stackoverflow.com/questions/16644371/prevent-sql-injection-in-rails  
 
 3.soap ， restful 这些概念？ 
