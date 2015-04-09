@@ -257,4 +257,7 @@ class ArticlesController < ApplicationController
     @articles = Article.all
   end
 ```
-其他的身份认证方法也可以在 Rails 程序中使用。其中两个比较流行的是 Devise 引擎和 Authlogic gem .  
+其他的身份认证方法也可以在 Rails 程序中使用。其中两个比较流行的是 Devise 引擎和 Authlogic gem .    
+
+8. Active record querying interface
+------------------------------------------
