@@ -576,11 +576,12 @@ Client.select(:name).map &:name
  => ["I am David", "I am Jeremy", "I am Jose"]
  
 Client.pluck(:name)
- => ["David", "Jeremy", "Jose"]
+ => ["David", "Jeremy", "Jose"]  
+
 **Furthermore, unlike select and other Relation scopes, pluck triggers an immediate query, and thus cannot be chained with any further scopes, although it can work with scopes already constructed earlier:**  
 
-Client.pluck(:name).limit(1)
- => NoMethodError: undefined method `limit' for #<Array:0x007ff34d3ad6d8>
+Client.pluck(:name).limit(1)  
+ => NoMethodError: undefined method `limit' for #<Array:0x007ff34d3ad6d8>  
  
-Client.limit(1).pluck(:name)
- => ["David"]
+Client.limit(1).pluck(:name)  
+ => ["David"]  
