@@ -259,5 +259,152 @@ class ArticlesController < ApplicationController
 ```
 其他的身份认证方法也可以在 Rails 程序中使用。其中两个比较流行的是 Devise 引擎和 Authlogic gem .    
 
-8. Active record querying interface
+8. Active record querying interface 
+> http://guides.rubyonrails.org/active_record_querying.html
 ------------------------------------------
+The methods are:  
+```
+bind  
+create_with
+distinct
+eager_load
+extending
+from
+group
+having
+includes
+joins
+limit
+lock
+none
+offset
+order
+preload
+readonly
+references
+reorder
+reverse_order
+select
+uniq
+where
+```
+
+(1) find   
+# Find the client with primary key (id) 10.  
+client = Client.find(10)  
+# => #<Client id: 10, first_name: "Ryan">  
+
+# Find the clients with primary keys 1 and 10.  
+client = Client.find([1, 10]) # Or even Client.find(1, 10)  
+# => [#<Client id: 1, first_name: "Lifo">, #<Client id: 10, first_name: "Ryan">]  
+The SQL equivalent of the above is:  
+SELECT * FROM clients WHERE (clients.id IN (1,10))  
+
+(2) take  
+The take method retrieves a record without any implicit ordering.   
+client = Client.take  
+# => #<Client id: 1, first_name: "Lifo">    
+The SQL equivalent of the above is:  
+SELECT * FROM clients LIMIT 1  
+
+client = Client.take(2)  ==> SELECT * FROM clients LIMIT 2
+
+**The take method returns nil if no record is found and no exception will be raised.**   
+
+(3) first  
+The first method finds the first record ordered by the primary key.   
+client = Client.first  
+# => #<Client id: 1, first_name: "Lifo">  
+The SQL equivalent of the above is:  
+SELECT * FROM clients ORDER BY clients.id ASC LIMIT 1  
+
+client = Client.first(3) ==> SELECT * FROM clients ORDER BY clients.id ASC LIMIT 3  
+
+**The first method returns nil if no matching record is found and no exception will be raised.**  
+
+(4) last , which is the same functionality as `first`  
+client = Client.last(3) ==> SELECT * FROM clients ORDER BY clients.id DESC LIMIT 3  
+
+(5) find_by  
+The find_by method finds `the first record` matching some conditions.  
+
+```
+Client.find_by first_name: 'Lifo'
+# => #<Client id: 1, first_name: "Lifo">
+ 
+Client.find_by first_name: 'Jon'
+# => nil
+```
+It is equivalent to writing:  
+```
+Client.where(first_name: 'Lifo').take  
+```
+
+The `find_by!` method behaves exactly like find_by, except that it will raise ActiveRecord::RecordNotFound if no matching record is found. For example:  
+```
+Client.find_by! first_name: 'does not exist'
+# => ActiveRecord::RecordNotFound
+``` 
+
+(6) Conditions: where  
+```
+Client.where("orders_count = ? AND locked = ?", params[:orders], false)  
+```
+
+**hash conditions:**    
+Client.where(locked: true)  
+Client.where('locked' => true)  
+
+```
+Article.where(author: author) #hash
+Author.joins(:articles #symbol).where(articles: { author: author } #hash)
+```
+
+**range conditions:**  
+```
+Client.where(created_at: (Time.now.midnight - 1.day)..Time.now.midnight)  0..5 ==> [0,5] or 0...5 ==> [0,5) 
+SELECT * FROM clients WHERE (clients.created_at BETWEEN '2008-12-21 00:00:00' AND '2008-12-22 00:00:00')
+```  
+
+**subset conditions:**  
+Client.where(orders_count: [1,3,5]) ==> SELECT * FROM clients WHERE (clients.orders_count IN (1,3,5))  
+
+**not conditions:**  
+Article.where.not(author: author)  
+
+(7) Ordering  
+```
+Client.order(:created_at)
+# OR
+Client.order("created_at")
+
+Client.order(created_at: :desc)
+# OR
+Client.order(created_at: :asc)
+# OR
+Client.order("created_at DESC")
+# OR
+Client.order("created_at ASC")
+
+Client.order("orders_count ASC").order("created_at DESC")
+# SELECT * FROM clients ORDER BY orders_count ASC, created_at DESC
+```
+
+(8) Selecting Specific Fields  
+Client.select("viewable_by, locked")  ==> SELECT viewable_by, locked FROM clients  
+
+Be careful because this also means you're initializing a model object `with only the fields that you've selected`. If you attempt to access a field that is not in the initialized record you'll receive:  
+
+**ActiveModel::MissingAttributeError: missing attribute: <attribute>**  
+
+Client.select(:name).distinct ==> SELECT DISTINCT name FROM clients
+
+(9) Optimistic Locking(乐观锁) and Pessimistic Locking(悲观锁)  
+
+
+(10) Joining tables  
+
+
+
+
+
