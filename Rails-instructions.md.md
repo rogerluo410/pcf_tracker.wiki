@@ -470,9 +470,114 @@ Client.joins(:orders).where('orders.created_at' => time_range)
 Client.joins(:orders).where(orders: { created_at: time_range })
   ```
 
-  
+  **(11)Scope**  
+  Source code:  
+  ```
+   # File activerecord/lib/active_record/scoping/named.rb, line 141
+def scope(name, body, &block)
+  unless body.respond_to?(:call)
+    raise ArgumentError, 'The scope body needs to be callable.'
+  end
+
+  if dangerous_class_method?(name)
+    raise ArgumentError, "You tried to define a scope named \"#{name}\" on the model \"#{self.name}\", but Active Record already defined a class method with the same name."
+  end
+
+  extension = Module.new(&block) if block
+
+  singleton_class.send(:define_method, name) do |*args|
+    scope = all.scoping { body.call(*args) }
+    scope = scope.extending(extension) if extension
+
+    scope || all
+  end
+end
+  ```
+
+Applying:  
+```
+class Article < ActiveRecord::Base
+  scope :published, -> { where(published: true) }
+end
+```
+
+This is exactly the same as defining a class method, and which you use is a matter of personal preference:  
+
+```
+class Article < ActiveRecord::Base
+  def self.published
+    where(published: true)
+  end
+end
+``` 
  
+To call this published scope we can call it on either the class:  
+```
+  Article.published # => [published articles]  
 
+  category = Category.first
+  category.articles.published # => [published articles belonging to this category]
+```
 
+**Passing in arguments:**  
+```
+  class Article < ActiveRecord::Base
+        scope :created_before, ->(time) { where("created_at < ?", time) }
+  end
+```
 
+  **(12) find_or_create_by and find_or_create_by!**  
+The find_or_create_by method checks whether a record with the attributes exists. If it doesn't, then create is called.  
 
+You can also use find_or_create_by! to `raise an exception` if the new record is invalid.   
+```
+validates :orders_count, presence: true  
+Client.find_or_create_by!(first_name: 'Andy')  
+ # => ActiveRecord::RecordInvalid: Validation failed: Orders count can't be blank
+```
+
+  **(13)pluck**  
+pluck can be used to query single or multiple columns from the `underlying` table of a model.  
+Client.where(active: true).pluck(:id)
+# SELECT id FROM clients WHERE active = 1
+# => [1, 2, 3]
+ 
+Client.distinct.pluck(:role)
+# SELECT DISTINCT role FROM clients
+# => ['admin', 'member', 'guest']
+ 
+Client.pluck(:id, :name)
+# SELECT clients.id, clients.name FROM clients
+# => [[1, 'David'], [2, 'Jeremy'], [3, 'Jose']]
+pluck makes it possible to replace code like:
+
+Client.select(:id).map { |c| c.id }
+# or
+Client.select(:id).map(&:id)
+# or
+Client.select(:id, :name).map { |c| [c.id, c.name] }
+with:
+
+Client.pluck(:id)
+# or
+Client.pluck(:id, :name)
+**Unlike select, pluck directly converts a database result into a Ruby Array, without constructing ActiveRecord objects. This can mean better performance for a large or often-running query. However, any model method overrides will not be available. For example:**  
+
+class Client < ActiveRecord::Base
+  def name
+    "I am #{super}"
+  end
+end
+ 
+Client.select(:name).map &:name
+# => ["I am David", "I am Jeremy", "I am Jose"]
+ 
+Client.pluck(:name)
+# => ["David", "Jeremy", "Jose"]
+**Furthermore, unlike select and other Relation scopes, pluck triggers an immediate query, and thus cannot be chained with any further scopes, although it can work with scopes already constructed earlier:**  
+
+Client.pluck(:name).limit(1)
+# => NoMethodError: undefined method `limit' for #<Array:0x007ff34d3ad6d8>
+ 
+Client.limit(1).pluck(:name)
+# => ["David"]
