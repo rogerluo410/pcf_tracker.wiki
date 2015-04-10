@@ -290,20 +290,25 @@ where
 ```
 
 (1) find   
+```
 # Find the client with primary key (id) 10.  
 client = Client.find(10)  
 # => #<Client id: 10, first_name: "Ryan">  
-
+```
+```
 # Find the clients with primary keys 1 and 10.  
 client = Client.find([1, 10]) # Or even Client.find(1, 10)  
 # => [#<Client id: 1, first_name: "Lifo">, #<Client id: 10, first_name: "Ryan">]  
+```
 The SQL equivalent of the above is:  
 SELECT * FROM clients WHERE (clients.id IN (1,10))  
 
 (2) take  
 The take method retrieves a record without any implicit ordering.   
 client = Client.take  
+```
 # => #<Client id: 1, first_name: "Lifo">    
+```
 The SQL equivalent of the above is:  
 SELECT * FROM clients LIMIT 1  
 
@@ -313,8 +318,7 @@ client = Client.take(2)  ==> SELECT * FROM clients LIMIT 2
 
 (3) first  
 The first method finds the first record ordered by the primary key.   
-client = Client.first  
-# => #<Client id: 1, first_name: "Lifo">  
+client = Client.first => #<Client id: 1, first_name: "Lifo">  
 The SQL equivalent of the above is:  
 SELECT * FROM clients ORDER BY clients.id ASC LIMIT 1  
 
