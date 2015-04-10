@@ -406,7 +406,72 @@ Client.select(:name).distinct ==> SELECT DISTINCT name FROM clients
 
 **(10) Joining tables**  
 
+ **Using a String SQL Fragment：**  
+  Client.joins('LEFT OUTER JOIN addresses ON addresses.client_id = clients.id')  
+  ==> SELECT clients.* FROM clients LEFT OUTER JOIN addresses ON addresses.client_id = clients.id  
 
+  **Using Array/Hash of Named Associations:**  
+   This method only works with INNER JOIN!  
+   ```
+class Category < ActiveRecord::Base
+  has_many :articles
+end
+ 
+class Article < ActiveRecord::Base
+  belongs_to :category
+  has_many :comments
+  has_many :tags
+end
+ 
+class Comment < ActiveRecord::Base
+  belongs_to :article
+  has_one :guest
+end
+ 
+class Guest < ActiveRecord::Base
+  belongs_to :comment
+end
+ 
+class Tag < ActiveRecord::Base
+  belongs_to :article
+end
+   ```
+   **Joining a Single Association :**  
+  Category.joins(:articles) ==> SELECT categories.* FROM categories INNER JOIN articles ON articles.category_id = categories.id  
+
+  **Joining Multiple Associations :**  
+  Article.joins(:category, :comments) ==> SELECT articles.* FROM articles  
+  INNER JOIN categories ON `articles.category_id = categories.id`  
+  INNER JOIN comments ON `comments.article_id = articles.id`  
+  
+  **Joining Nested Associations (Single Level):**  
+  Article.joins(comments: :guest)  ==> SELECT articles.* FROM articles  
+  INNER JOIN comments ON `comments.article_id = articles.id`  
+  INNER JOIN guests ON `guests.comment_id = comments.id`    
+
+  **Joining Nested Associations (Multiple Level)：**  
+  Category.joins(articles: [{ comments: :guest }, :tags])  ==>  
+  ```
+   SELECT categories.* FROM categories
+  INNER JOIN articles ON articles.category_id = categories.id
+  INNER JOIN comments ON comments.article_id = articles.id
+  INNER JOIN guests ON guests.comment_id = comments.id
+  INNER JOIN tags ON tags.article_id = articles.id
+  ```
+
+  **Specifying Conditions on the Joined Tables:**  
+  ```
+  time_range = (Time.now.midnight - 1.day)..Time.now.midnight  
+Client.joins(:orders).where('orders.created_at' => time_range)  
+  ```
+  An alternative and cleaner syntax is to nest the hash conditions:  
+  ```
+  time_range = (Time.now.midnight - 1.day)..Time.now.midnight
+Client.joins(:orders).where(orders: { created_at: time_range })
+  ```
+
+  
+ 
 
 
 
