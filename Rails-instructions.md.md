@@ -588,3 +588,12 @@ Client.pluck(:name).limit(1)
  
 Client.limit(1).pluck(:name)  
  => ["David"]  
+
+  **(14)eager_load**  
+ Forces eager loading by performing a LEFT OUTER JOIN on args:  
+```
+ User.eager_load(:posts)
+  => SELECT "users"."id" AS t0_r0, "users"."name" AS t0_r1, ...
+FROM "users" LEFT OUTER JOIN "posts" ON "posts"."user_id" =
+"users"."id"
+```
