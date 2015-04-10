@@ -590,10 +590,39 @@ Client.limit(1).pluck(:name)
  => ["David"]  
 
   **(14)eager_load**  
- Forces eager loading by performing a LEFT OUTER JOIN on args:  
+ Forces eager loading by performing a `LEFT OUTER JOIN` on args:  
 ```
  User.eager_load(:posts)
   => SELECT "users"."id" AS t0_r0, "users"."name" AS t0_r1, ...
 FROM "users" LEFT OUTER JOIN "posts" ON "posts"."user_id" =
 "users"."id"
 ```
+
+  **(15)from**  
+ Specifies table from which the records will be fetched. For example:
+```
+Topic.select('title').from('posts')
+# => SELECT title FROM posts
+Can accept other relation objects. For example:
+
+Topic.select('title').from(Topic.approved)
+# => SELECT title FROM (SELECT * FROM topics WHERE approved = 't') subquery
+
+Topic.select('a.title').from(Topic.approved, :a)
+# => SELECT a.title FROM (SELECT * FROM topics WHERE approved = 't') a
+```
+
+   **(16)preload(*args)**  
+Allows preloading of args, in the same way that includes does:  
+```
+User.preload(:posts)
+=> SELECT "posts".* FROM "posts" WHERE "posts"."user_id" IN (1, 2, 3)
+```
+
+  **(17)readonly(value = true)**   
+Sets readonly attributes for the returned relation. If value is true (default), attempting to update a record will result in an error.    
+```
+users = User.readonly
+users.first.save
+=> ActiveRecord::ReadOnlyRecord: ActiveRecord::ReadOnlyRecord
+``` 
