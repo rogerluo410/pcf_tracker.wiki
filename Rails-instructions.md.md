@@ -573,10 +573,10 @@ class Client < ActiveRecord::Base
 end
  
 Client.select(:name).map &:name
- => ["I am David", "I am Jeremy", "I am Jose"]
+ => [ "I am David", "I am Jeremy", "I am Jose" ]
  
 Client.pluck(:name)
- => ["David", "Jeremy", "Jose"]  
+ => [ "David", "Jeremy", "Jose" ]  
 
 **Furthermore, unlike select and other Relation scopes, pluck triggers an immediate query, and thus cannot be chained with any further scopes, although it can work with scopes already constructed earlier:**  
 
