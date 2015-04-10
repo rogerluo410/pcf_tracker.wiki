@@ -567,16 +567,18 @@ Client.pluck(:id, :name)
 
 **Unlike select, pluck directly converts a database result into a `Ruby Array`, without constructing `ActiveRecord objects`. This can mean better performance for a large or often-running query. However, any model method overrides will not be available. For example:**  
 
-class Client < ActiveRecord::Base
+```
+class Client < ActiveRecord::Base  
   def name
     "I am #{super}"
   end
 end
+```
  
-Client.select(:name).map &:name
+Client.select(:name).map &:name  
  => [ "I am David", "I am Jeremy", "I am Jose" ]
  
-Client.pluck(:name)
+Client.pluck(:name)  
  => [ "David", "Jeremy", "Jose" ]  
 
 **Furthermore, unlike select and other Relation scopes, pluck triggers an immediate query, and thus cannot be chained with any further scopes, although it can work with scopes already constructed earlier:**  
