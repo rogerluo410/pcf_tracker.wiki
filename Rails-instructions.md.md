@@ -548,8 +548,9 @@ Client.distinct.pluck(:role)
  
 Client.pluck(:id, :name)  
   **SELECT clients.id, clients.name FROM clients**    
-  => [[1, 'David'], [2, 'Jeremy'], [3, 'Jose']]  
-pluck makes it possible to replace code like:  
+  => [ [1, 'David'], [2, 'Jeremy'], [3, 'Jose'] ]  
+
+**pluck makes it possible to replace code like:**  
 ```
 Client.select(:id).map { |c| c.id }
  or
