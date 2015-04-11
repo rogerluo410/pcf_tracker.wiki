@@ -626,3 +626,104 @@ users = User.readonly
 users.first.save
 => ActiveRecord::ReadOnlyRecord: ActiveRecord::ReadOnlyRecord
 ``` 
+
+9. Active Record 数据库迁移  http://guides.ruby-china.org/active_record_migrations.html  
+迁移是 Active Record 提供的一个功能，按照时间顺序管理数据库模式。使用迁移，无需编写 SQL，使用简单的 Ruby DSL 就能修改数据表。  
+
+数据库中一开始什么也没有，各个迁移会添加或删除数据表、字段或记录。Active Record 知道如何按照时间线更新数据库，不管数据库现在的模式如何，都能更新到最新结构。同时，Active Record 还会更新 `db/schema.rb` 文件，**匹配最新的数据库结构**。   
+
+
+  **(1) 创建迁移**  
+  迁移文件存储在 db/migrate 文件夹中，每个迁移保存在一个文件中。文件名采用 YYYYMMDDHHMMSS_create_products.rb 形式，即一个 UTC 时间戳后加以下划线分隔的迁移名。迁移的类名（驼峰式）要和文件名时间戳后面的部分匹配。例如，在 20080906120000_create_products.rb 文件中要定义 `CreateProducts` 类；在 20080906120001_add_details_to_products.rb 文件中要定义 `AddDetailsToProducts` 类。文件名中的时间戳决定要运行哪个迁移，以及按照什么顺序运行。**从其他程序中复制迁移，或者自己生成迁移时，要注意运行的顺序。**
+
+  Active Record 提供了一个生成器：  
+   rails generate migration AddPartNumberToProducts  --驼峰式命名
+   这个命令生成一个空的迁移
+  ```
+     class AddPartNumberToProducts < ActiveRecord::Migration
+          def change
+          end
+     end
+  ```
+
+  如果迁移的名字是“AddXXXToYYY”或者“RemoveXXXFromYYY”这种格式，而且后面跟着一个字段名和类型列表，那么迁移中会生成合适的 add_column 或 remove_column 语句。    
+ ```
+    rails generate migration AddPartNumberToProducts part_number:string
+ ```
+ Generate it: 
+ ```
+   class AddPartNumberToProducts < ActiveRecord::Migration
+        def change
+          add_column :products, :part_number, :string
+        end
+   end
+ ```
+ 如果想为新建的字段创建添加索引，可以这么做：  
+```
+rails generate migration AddPartNumberToProducts part_number:string:index  --组合索引是怎么写？
+```
+这个命令生成的迁移如下：   
+```
+  class AddPartNumberToProducts < ActiveRecord::Migration
+    def change
+       add_column :products, :part_number, :string
+       add_index :products, :part_number
+    end
+  end
+```
+ **使用 up 和 down 方法**  
+ 在迁移中可以不用 change 方法，而用 up 和 down 方法。up 方法定义要对数据库模式做哪些操作，down 方法用来撤销这些操作。  
+```
+class ExampleMigration < ActiveRecord::Migration
+  def up
+    create_table :products do |t|
+      t.references :category
+    end
+ 
+    # add a foreign key
+    execute <<-SQL
+      ALTER TABLE products
+        ADD CONSTRAINT fk_products_categories
+        FOREIGN KEY (category_id)
+        REFERENCES categories(id)
+    SQL
+ 
+    add_column :users, :home_page_url, :string
+    rename_column :users, :email, :email_address
+  end
+ 
+  def down
+    rename_column :users, :email_address, :email
+    remove_column :users, :home_page_url
+ 
+    execute <<-SQL
+      ALTER TABLE products
+        DROP FOREIGN KEY fk_products_categories
+    SQL
+ 
+    drop_table :products
+  end
+end
+```
+
+ **运行迁移：**  rake db:migrate VERSION=20080906120000  
+ 如果 20080906120000 比当前的版本高，上面的命令就会执行所有 20080906120000 之前（包括 20080906120000）的迁移中的 change 或 up 方法，但不会运行 20080906120000 之后的迁移。如果回滚迁移，则会执行 20080906120000 之前（不包括 20080906120000）的迁移中的 down 方法。  
+ 
+ **回滚：**  rake db:rollback  
+这个命令会回滚上一次迁移，撤销 change 方法中的操作，或者执行 down 方法。如果想撤销多个迁移，可以使用 STEP 参数：  
+ `rake db:rollback STEP=3`  
+
+ **搭建数据库**  rake db:setup 任务会创建数据库，加载模式，并填充种子数据。  
+
+ **重建数据库**  rake db:reset 任务会删除数据库，然后重建，等价于 `rake db:drop` `rake db:setup`。  
+
+ **运行指定的迁移**  rake db:migrate:up VERSION=20080906120000  
+这个命令会执行 20080906120000 迁移中的 change 方法或 up 方法。db:migrate:up 首先会检测指定的迁移是否已经运行，如果 Active Record 任务已经执行，就不会做任何操作。  
+
+ **在不同的环境中运行迁移**  
+ 默认情况下，rake db:migrate 任务在 development 环境中执行.  
+ rake db:migrate RAILS_ENV=test  
+   
+
+
+
