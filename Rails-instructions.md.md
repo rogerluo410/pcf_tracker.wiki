@@ -627,7 +627,8 @@ users.first.save
 => ActiveRecord::ReadOnlyRecord: ActiveRecord::ReadOnlyRecord
 ``` 
 
-9. Active Record 数据库迁移  http://guides.ruby-china.org/active_record_migrations.html  
+9. Active Record 数据库迁移http://guides.ruby-china.org/active_record_migrations.html    
+-----------------------------------------
 迁移是 Active Record 提供的一个功能，按照时间顺序管理数据库模式。使用迁移，无需编写 SQL，使用简单的 Ruby DSL 就能修改数据表。  
 
 数据库中一开始什么也没有，各个迁移会添加或删除数据表、字段或记录。Active Record 知道如何按照时间线更新数据库，不管数据库现在的模式如何，都能更新到最新结构。同时，Active Record 还会更新 `db/schema.rb` 文件，**匹配最新的数据库结构**。   
