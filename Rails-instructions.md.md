@@ -726,5 +726,95 @@ end
  rake db:migrate RAILS_ENV=test  
    
 
+10. Active Record 关联 http://guides.ruby-china.org/association_basics.html
+-------------------------------------------------------------
+
+ Why should we use association in rails? It defines the relationships between two models, and the association methods will take a cache which stores the latest querying result for improving efficiency.    
+```
+customer.orders                 # retrieves orders from the database
+customer.orders.size            # uses the cached copy of orders
+customer.orders.empty?          # uses the cached copy of orders
+```
+What if the other part of the programming updates the data, how should we reload the cache, It's so easy, only if passing `true` parameter while calling the association methods.    
+```
+customer.orders                 # retrieves orders from the database
+customer.orders.size            # uses the cached copy of orders
+customer.orders(true).empty?    # discards the cached copy of orders
+                                # and goes back to the database
+```
+
+The main and all association methods are :  
+```
+has_one
+has_many
+belongs_to
+has_one :through
+has_many :through
+has_and_belongs_to_many
+```
+
+**(1) The first introduce is about `has_one`:**  
+`has_one` will establish a one-to-one association between two models, this association represents a model instance has or includes the other model instance.  
+```
+class Supplier < ActiveRecord::Base
+  has_one :account
+end
+```
+Relevant migration as follows:  
+```
+class CreateSuppliers < ActiveRecord::Migration
+  def change
+    create_table :suppliers do |t|
+      t.string :name
+      t.timestamps
+    end
+ 
+    create_table :accounts do |t|
+      t.belongs_to :supplier   #pay attention to the method : belongs_to 
+      t.string :account_number
+      t.timestamps
+    end
+  end
+end
+```    
+
+**(2) has_many association**  
+`has_many` association establishes a one-to-many relationships between the two models.  Usually, it's used on the other side of the association in terms of the side of using `belongs_to`.    
+```
+class Customer < ActiveRecord::Base
+  has_many :orders  #order needs to be declared as orders.  
+end
+```
+![](http://guides.ruby-china.org/images/has_many.png)
+
+relevant migration as follows:  
+```
+class CreateCustomers < ActiveRecord::Migration
+  def change
+    create_table :customers do |t|
+      t.string :name
+      t.timestamps
+    end
+ 
+    create_table :orders do |t|
+      t.belongs_to :customer
+      t.datetime :order_date
+      t.timestamps
+    end
+  end
+end
+```  
+
+**(3) belongs_to association**  
+`belongs_to` will establish a one-to-one association also, it declares that one model belongs to the other one.  
+Note also that the name behind method `belongs_to` needs singular form. 
+```
+class Order < ActiveRecord::Base
+  belongs_to :customer
+end
+```
+![](http://guides.ruby-china.org/images/belongs_to.png)  
+
+
 
 
