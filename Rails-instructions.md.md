@@ -779,7 +779,7 @@ end
 ```    
 
 **(2) has_many association**  
-`has_many` association establishes a one-to-many relationships between the two models.  Usually, it's used on the other side of the association in terms of the side of using `belongs_to`.    
+`has_many` association establishes a one-to-many relationships between the two models.  Usually, it's used on the other side of the association in terms of one side uses `belongs_to`.    
 ```
 class Customer < ActiveRecord::Base
   has_many :orders  #order needs to be declared as orders.  
