@@ -875,3 +875,109 @@ class Part < ActiveRecord::Base
 end
 ```
 
+**(7) 多态关联**  
+关联还有一种高级用法，“多态关联”。在多态关联中，在同一个关联中，模型(该模型还有继承关系)可以属于其他多个模型。  
+```
+class Picture < ActiveRecord::Base
+  belongs_to :imageable, polymorphic: true
+end
+ 
+class Employee < ActiveRecord::Base
+  has_many :pictures, as: :imageable
+end
+ 
+class Product < ActiveRecord::Base
+  has_many :pictures, as: :imageable
+end
+```
+
+**(8) 双向关联**  
+一般情况下，都要求能在关联的两端进行操作。例如，有下面的关联声明：  
+```
+class Customer < ActiveRecord::Base
+  has_many :orders
+end
+ 
+class Order < ActiveRecord::Base
+  belongs_to :customer
+end
+```
+
+默认情况下，Active Record 并不知道这个关联中两个模型之间的联系。可能导致同一对象的两个副本不同步：  
+```
+ c = Customer.first
+o = c.orders.first
+c.first_name == o.customer.first_name # => true    o.customer ==> belongs_to :customer
+c.first_name = 'Manny'
+c.first_name == o.customer.first_name # => false
+
+```
+之所以会发生这种情况，是因为 c 和 o.customer 在内存中是同一数据的两钟表示，修改其中一个并不会刷新另一个。Active Record 提供了 :inverse_of 选项，可以告知 Rails 两者之间的关系：  
+```
+class Customer < ActiveRecord::Base
+  has_many :orders, inverse_of: :customer
+end
+ 
+class Order < ActiveRecord::Base
+  belongs_to :customer, inverse_of: :orders
+end
+```
+这么修改之后，Active Record 就只会加载一个顾客对象，避免数据的不一致性，提高程序的执行效率：  
+```
+c = Customer.first
+o = c.orders.first
+c.first_name == o.customer.first_name # => true
+c.first_name = 'Manny'
+c.first_name == o.customer.first_name # => true
+```
+
+inverse_of 有些限制：  
+**不能和一个牵扯第三模型的选项同时使用**    
+不能和 :through 选项同时使用；  
+不能和 :polymorphic 选项同时使用；  
+不能和 :as 选项同时使用；  
+在 belongs_to 关联中，会忽略 has_many 关联的 inverse_of 选项；   
+
+**不管怎样，Rails 都不会自动创建外键字段，你要自己在迁移中创建。**  
+
+
+**belongs_to 关联支持以下选项：**  
+:autosave 如果把 :autosave 选项设为 true，保存父对象时，会自动保存所有子对象，并把标记为析构的子对象销毁。    
+:class_name  如果另一个模型无法从关联的名字获取，可以使用 :class_name 选项指定模型名。  
+:counter_cache  可以提高统计所属对象数量操作的效率。  `belongs_to :customer, counter_cache: true`                                       
+                                                  @customer.orders.size 这样声明关联后，Rails 会及时更新缓存，调用                                         
+                                                  size 方法时返回缓存中的值。                                                                        
+:dependent  :dependent 选项的值有两个：
+            :destroy：销毁对象时，也会在关联对象上调用 destroy 方法；  
+            :delete：销毁对象时，关联的对象不会调用 destroy 方法，而是直接从数据库中删除； 
+:foreign_key   用来存储外键的字段名是关联名后加 _id  不管怎样，Rails 都不会自动创建外键字段，你要自己在迁移中创建。  
+:inverse_of    :inverse_of 选项指定 belongs_to 关联另一端的 has_many 和 has_one 关联名。  
+:polymorphic  选项为 true 时表明这是个多态关联  
+:touch    如果把 :touch 选项设为 true，保存或销毁对象时，关联对象的 updated_at 或 updated_on 字段会自动设为当前时间戳。
+:validate   如果把 :validate 选项设为 true，保存对象时，会同时验证关联对象。该选项的默认值是 false，保存对象时不验证关联    
+            对象。   
+
+
+**has_one has_many关联支持以下选项：**  
+:as   :as 选项表明这是多态关联。
+:autosave  
+:class_name  
+:dependent  
+:foreign_key  
+:inverse_of  
+:primary_key    
+:source  :source 选项指定 has_many :through 关联的关联源名字。只有无法从关联名种解出关联源的名字时才需要设置这个选项。  
+:source_type  
+:through  
+:validate     
+
+
+has_and_belongs_to_many 关联支持以下选项：
+
+:association_foreign_key  
+:autosave  
+:class_name  
+:foreign_key  
+:join_table   如果默认按照字典顺序生成的默认名不能满足要求，可以使用 :join_table 选项指定。  
+:validate  
+:readonly    
