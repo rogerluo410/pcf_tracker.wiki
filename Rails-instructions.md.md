@@ -816,5 +816,62 @@ end
 ![](http://guides.ruby-china.org/images/belongs_to.png)  
 
 
+**(4) has_many :through**  
+`has_many :through` establishes a many-to-many association. 这种关联表示一个模型的`实例`可以`借由第三个模型`，拥有零个和多个另一个模型的实例。   
+例如，在看病过程中，病人要和医生预约时间。这中间的关联声明如下：  
+```
+class Physician < ActiveRecord::Base
+  has_many :appointments
+  has_many :patients, through: :appointments #=> or :through => :appointments 
+end
+ 
+class Appointment < ActiveRecord::Base
+  belongs_to :physician
+  belongs_to :patient
+end
+ 
+class Patient < ActiveRecord::Base
+  has_many :appointments
+  has_many :physicians, through: :appointments  #=> or :through => :appointments 
+end
+```
+**Physician** gets `through` **appointments**, and then has many **patients**  
+**Patient**   gets `through` **appointments**, and then has many **physicians**  
 
+![](http://guides.ruby-china.org/images/has_many_through.png)  
+
+连接模型中的集合可以使用 API 关联。例如：  
+physician.patients = patients  
+
+**(5) has_one :through**  
+It's similar with `has_many :through`, the only different part is it is a one-to-one association.  
+```
+class Supplier < ActiveRecord::Base
+  has_one :account
+  has_one :account_history, through: :account
+end
+ 
+class Account < ActiveRecord::Base
+  belongs_to :supplier
+  has_one :account_history
+end
+ 
+class AccountHistory < ActiveRecord::Base
+  belongs_to :account
+end
+```
+
+![](http://guides.ruby-china.org/images/has_one_through.png)  
+
+**(6) has_and belongs_to_many**  
+has_and_belongs_to_many 关联之间建立两个模型之间的多对多关系，不借由第三个模型。  
+```
+class Assembly < ActiveRecord::Base
+  has_and_belongs_to_many :parts
+end
+ 
+class Part < ActiveRecord::Base
+  has_and_belongs_to_many :assemblies
+end
+```
 
