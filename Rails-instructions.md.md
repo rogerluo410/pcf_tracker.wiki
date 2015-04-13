@@ -981,3 +981,42 @@ inverse_of 有些限制：
 :join_table   如果默认按照字典顺序生成的默认名不能满足要求，可以使用 :join_table 选项指定。  
 :validate  
 :readonly    
+
+
+11. Active Record 数据验证  
+----------------------------------
+
+ 为什么要做数据验证？  数据验证能确保只有合法的数据才会存入数据库。(Data validation) assures that legal data can be stored into DB only.  
+
+ **Rails 团队认为，模型层数据验证最具普适性。**  
+
+下列方法会做数据验证，如果验证失败就不会把对象存入数据库：
+```
+create 
+create!  if meets error, throws exception
+save
+save!    if meets error, throws exception
+update
+update!  if meets error, throws exception
+
+爆炸方法（例如 save!）会在验证失败后抛出异常。验证失败后，非爆炸方法不会抛出异常，save 和 update 返回 false，create 返回对象本身。 
+```
+
+下列方法会跳过验证，不管验证是否通过都会把对象存入数据库，使用时要特别留意。  
+```
+decrement!
+decrement_counter
+increment!
+increment_counter
+toggle!
+touch   touch:true in belongs_to  
+update_all
+update_attribute
+update_column
+update_columns
+update_counters
+注意，使用 save 时如果传入 validate: false，也会跳过验证。使用时要特别留意。
+
+save(validate: false)
+```
+
