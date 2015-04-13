@@ -983,7 +983,7 @@ inverse_of 有些限制：
 :readonly    
 
 
-11. Active Record 数据验证  
+11. Active Record 数据验证 http://guides.ruby-china.org/active_record_validations.html   
 ----------------------------------
 
  为什么要做数据验证？  数据验证能确保只有合法的数据才会存入数据库。(Data validation) assures that legal data can be stored into DB only.  
@@ -1020,3 +1020,48 @@ update_counters
 save(validate: false)
 ```
 
+**处理验证错误**  
+除了前面介绍的 valid? 和 invalid? 方法之外，Rails 还提供了很多方法用来处理 errors 集合，以及查询对象的合法性。  
+
+```
+class Person < ActiveRecord::Base
+  validates :name, presence: true, length: { minimum: 3 }
+end
+ 
+person = Person.new
+person.valid? # => false
+person.errors.messages
+ # => {:name=>["can't be blank", "is too short (minimum is 3 characters)"]}
+ 
+person = Person.new(name: "John Doe")
+person.valid? # => true
+person.errors.messages # => {}
+```
+
+`errors[]` 
+errors[] 用来获取某个属性上的错误消息，返回结果是一个由该属性所有错误消息字符串组成的数组，每个字符串表示一个错误消息。如果字段上没有错误，则返回空数组。  
+
+```
+class Person < ActiveRecord::Base
+  validates :name, presence: true, length: { minimum: 3 }
+end
+ 
+person = Person.new(name: "John Doe")
+person.valid? # => true
+person.errors[:name] # => []
+ 
+person = Person.new(name: "JD")
+person.valid? # => false
+person.errors[:name] # => ["is too short (minimum is 3 characters)"]
+ 
+person = Person.new
+person.valid? # => false
+person.errors[:name]
+ # => ["can't be blank", "is too short (minimum is 3 characters)"]
+```
+
+`errors.clear`
+```
+person.errors.clear
+person.errors.empty? # => true
+```
