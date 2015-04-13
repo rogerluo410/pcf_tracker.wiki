@@ -972,7 +972,7 @@ inverse_of 有些限制：
 :validate     
 
 
-has_and_belongs_to_many 关联支持以下选项：
+**has_and_belongs_to_many 关联支持以下选项：**  
 
 :association_foreign_key  
 :autosave  
