@@ -261,8 +261,11 @@ class ArticlesController < ApplicationController
 
 8. Active record querying interface http://guides.rubyonrails.org/active_record_querying.html
 ------------------------------------------
+active record 提供的查询方法包括 scope定义的方法 ， 都是类方法！！ `Photo.first 、 Photo.all ...`
+
 The methods are:  
 ```
+all
 bind  
 create_with
 distinct
@@ -729,6 +732,8 @@ end
 10. Active Record 关联 http://guides.ruby-china.org/association_basics.html
 -------------------------------------------------------------
 
+定义的关联方法都是对象去调用！！！
+
  Why should we use association in rails? It defines the relationships between two models, and the association methods will take a cache which stores the latest querying result for improving efficiency.    
 ```
 customer.orders                 # retrieves orders from the database
@@ -946,7 +951,16 @@ inverse_of 有些限制：
 :class_name  如果另一个模型无法从关联的名字获取，可以使用 :class_name 选项指定模型名。  
 :counter_cache  可以提高统计所属对象数量操作的效率。  `belongs_to :customer, counter_cache: true`                                       
                                                   @customer.orders.size 这样声明关联后，Rails 会及时更新缓存，调用                                         
-                                                  size 方法时返回缓存中的值。                                                                        
+                                                  size 方法时返回缓存中的值。  
+```
+这样声明关联后，如果想知道 @customer.orders.size 的结果，就要在数据库中执行 COUNT(*) 查询。如果不想执行这个查询，可以在声明 belongs_to 关联的模型中加入计数缓存功能：
+class Order < ActiveRecord::Base
+  belongs_to :customer, counter_cache: true
+end
+class Customer < ActiveRecord::Base
+  has_many :orders
+end
+```                                                                      
 :dependent  :dependent 选项的值有两个：
             :destroy：销毁对象时，也会在关联对象上调用 destroy 方法；  
             :delete：销毁对象时，关联的对象不会调用 destroy 方法，而是直接从数据库中删除； 
@@ -1065,3 +1079,19 @@ person.errors[:name]
 person.errors.clear
 person.errors.empty? # => true
 ```
+
+在存入数据库之前，Active Record 还可以验证模型。模型验证有很多方法，可以检查属性值是否不为空、是否是唯一的，或者没有在数据库中出现过，等等。   
+
+把数据存入数据库之前进行验证是十分重要的步骤，所以调用 create、save、update 这三个方法时会做数据验证，验证失败时返回 false，此时不会对数据库做任何操作。这三个方法都要对应的爆炸方法（create!，save!，update!），爆炸方法要严格一些，如果验证失败，会抛出 ActiveRecord::RecordInvalid 异常。下面是个简单的例子：  
+```
+class User < ActiveRecord::Base
+  validates :name, presence: true
+end
+ 
+User.create  # => false
+User.create! # => ActiveRecord::RecordInvalid: Validation failed: Name can't be blank
+
+```
+
+
+
