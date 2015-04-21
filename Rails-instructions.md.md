@@ -1000,7 +1000,8 @@ end
 11. Active Record 数据验证 http://guides.ruby-china.org/active_record_validations.html   
 ----------------------------------
 
- 为什么要做数据验证？  数据验证能确保只有合法的数据才会存入数据库。(Data validation) assures that legal data can be stored into DB only.  
+**一般是验证模型的属性是否正确！**   
+为什么要做数据验证？  数据验证能确保只有合法的数据才会存入数据库。(Data validation) assures that legal data can be stored into DB only.  
 
  **Rails 团队认为，模型层数据验证最具普适性。**  
 
@@ -1091,6 +1092,87 @@ end
 User.create  # => false
 User.create! # => ActiveRecord::RecordInvalid: Validation failed: Name can't be blank
 
+```
+
+12. 数据持久层方法 MODULE ActiveRecord::Persistence::ClassMethods 
+-------------------------------------------
+`回调` 和 `数据验证` 都和数据持久化方法有密切关系！
+```
+#B
+becomes, becomes!    
+becomes : Returns an instance of the specified klass with the attributes of the current record. This is mostly useful in relation to single-table inheritance structures where you want a subclass to appear as the superclass.  
+render partial: @client.becomes(Company) to render that instance using the companies/company partial instead of clients/client.
+becomes! :  The old instance's sti column value will be changed too
+
+#D
+decrement, decrement!, delete, destroy, destroy!, destroyed?
+
+decrement: (它会跳过回调(不回调)，但是会进行数据验证)
+Initializes attribute to zero if nil and subtracts the value passed as by (default is 1). The decrement is performed directly on the underlying attribute, no setter is invoked. Only makes sense for number-based attributes. Returns self.
+
+decrement! 它会跳过数据验证（不数据验证），但是会回调 
+
+delete 它会跳过回调（在事务中不会回调），但是会进行数据验证。  
+
+destroy, destroy! 和delete不同的地方在于，destroy, destroy! 会在事务中进行回调，并且他们三都会进行数据验证。
+destroy, destroy!的不同在于，destroy! 是爆炸方法， 遇到错误raise exception, 验证失败或回调失败，事务回滚。
+而 destroy 验证失败或回调失败仅会返回false
+
+#I
+increment, increment! 同decrement一样
+
+#N
+new_record? （判断是否已存入数据库,没存入返回真）
+Returns true if this object hasn't been saved yet – that is, a record for the object doesn't exist in the database yet; otherwise, returns false.
+
+#P
+persisted?  （判断是否已存入数据库,存入返回真）  
+Returns true if the record is persisted, i.e. it's not a new record and it was not destroyed, otherwise returns false.
+
+#R
+reload
+Reloads the record from the database.
+This method finds record by its primary key (which could be assigned manually) and modifies the receiver in-place:
+
+account = Account.new
+# => #<Account id: nil, email: nil>
+account.id = 1
+account.reload
+
+#S
+save, save!
+
+#T
+toggle, toggle!, touch
+
+toggle  数据验证， 不回调
+toggle! 不数据验证， 会回调
+
+touch: 不数据验证 , after_touch, after_commit and after_rollback callbacks are executed!
+Saves the record with the updated_at/on attributes set to the current time. Please note that no validation is performed and only the after_touch, after_commit and after_rollback callbacks are executed.
+
+#U
+update, update!, update_attribute, update_attributes, update_attributes!, update_column, update_columns
+update_attributes, update_attributes! 是 update, update! 的alias.
+
+@department = Department.find(params[:id])
+@department.update_attributes(params[:department]) #整个对象！
+
+update_attribute(name, value)
+update_column(name, value)
+
+不进行数据验证的方法：
+update_all
+update_attribute
+update_column
+update_columns
+update_counters
+
+不进行回调的方法：
+update_column
+update_columns
+update_all
+update_counters
 ```
 
 
