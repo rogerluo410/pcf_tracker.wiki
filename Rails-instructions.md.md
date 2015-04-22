@@ -1183,22 +1183,39 @@ update_counters
 #创建对象：  
 before_validation
 after_validation
+
 before_save
 around_save
+after_save
+
 before_create
 around_create
 after_create
-after_save
+
 
 #更新对象：  
 before_validation
 after_validation
+-------------
 before_save
-around_save
+around_save  
+around_* callbacks are invoked before the action, then when you want to invoke the action itself, you yield to it, then continue execution. That's why it's called around
+
+The order goes like this: before, around, after.
+
+So, a typical around_save would look like this:
+
+def around_save
+   #do something...
+   yield #saves
+   #do something else...
+end
+after_save
+---------------
 before_update
 around_update
 after_update
-after_save
+
 
 #销毁对象：
 before_destroy
@@ -1206,8 +1223,10 @@ around_destroy
 after_destroy
 
 after_initialize 
+after_initialize 回调在 Active Record 对象初始化时执行，包括直接使用 new 方法初始化和从数据库中读取记录。after_initialize 回调不用直接重定义 Active Record 的 initialize 方法。
 
 after_find 
+after_find 回调在从数据库中读取记录时执行。如果同时注册了 after_find 和 after_initialize 回调，after_find 会先执行。
 after_find 回调由以下查询方法触发执行： 
 all
 first
@@ -1221,22 +1240,86 @@ last
 after_touch 
 
 下面的方法会触发执行回调：
-create
-create!
-decrement!
-destroy
-destroy!
-destroy_all
-increment!
-save
-save!
-save(validate: false)
+create      执行create回调
+create!     执行create回调
+decrement!  执行update回调
+destroy     执行destory回调
+destroy!    执行destory回调
+destroy_all 执行destory回调
+increment!  执行update回调
+save        执行save回调
+save!       执行save回调
+save(validate: false)  执行save回调
 toggle!
-update_attribute
-update
-update!
-valid?
+update_attribute  执行update回调
+update            执行update回调
+update!           执行update回调
+valid?            执行validation回调
 
+#跳过回调 
+decrement
+decrement_counter
+delete
+delete_all
+increment
+increment_counter
+toggle
+touch
+update_column
+update_columns
+update_all
+update_counters
 
+#终止执行
+在模型中注册回调后，回调会加入一个执行队列。这个队列中包含模型的数据验证，注册的回调，以及要执行的数据库操作。
+
+整个回调链包含在一个事务中。如果任何一个 before_* 回调方法返回 false 或抛出异常，整个回调链都会终止执行，撤销事务；而 after_* 回调只有抛出异常才能达到相同的效果。
+
+ActiveRecord::Rollback 之外的异常(其他异常)在回调链终止之后，还会由 Rails 再次抛出。抛出 ActiveRecord::Rollback 之外的异常，可能导致不应该抛出异常的方法（例如 save 和 update_attributes，应该返回 true 或 false）无法执行。
 ```
+
+回调体可以是一个`块` 或 `方法`   
+```
+class Employee < ActiveRecord::Base
+  belongs_to :company, touch: true
+  after_touch do
+    puts 'An Employee was touched'
+  end
+end
+
+class Company < ActiveRecord::Base
+  has_many :employees
+  after_touch :log_when_employees_or_company_touched
+ 
+  private
+  def log_when_employees_or_company_touched
+    puts 'Employee/Company was touched'
+  end
+end
+
+after_commit 和 after_rollback 回调确保模型的创建、更新和销毁等操作在事务中完成。如果这两个回调抛出了异常，会被忽略(因为回调链已经完成任务！)，因此不会干扰其他回调。因此，如果回调可能抛出异常，就要做适当的补救和处理。
+
+after_commit :delete_picture_file_from_disk, on: [:destroy] 
+:on 选项指定什么时候出发回调。如果不设置 :on 选项，每各个操作都会触发回调!
+
+#条件回调
+和数据验证类似，也可以在满足指定条件时再调用回调方法。条件通过 :if 和 :unless 选项指定，选项的值可以是 Symbol、字符串、Proc 或数组。:if 选项指定什么时候调用回调。如果要指定何时不调用回调，使用 :unless 选项。  
+
+class Order < ActiveRecord::Base
+  before_save :normalize_card_number, if: :paid_with_card?
+end
+
+class Order < ActiveRecord::Base
+  before_save :normalize_card_number,
+    if: Proc.new { |order| order.paid_with_card? }
+end
+
+回调的多重条件
+注册条件回调时，可以同时使用 :if 和 :unless 选项：
+class Comment < ActiveRecord::Base
+  after_create :send_email_to_author, if: :author_wants_emails?,
+    unless: Proc.new { |comment| comment.post.ignore_comments? }
+end
+```
+
 
