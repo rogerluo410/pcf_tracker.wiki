@@ -1175,5 +1175,68 @@ update_all
 update_counters
 ```
 
+13. 回调 http://guides.ruby-china.org/active_record_callbacks.html
+---------------------------------------------------------------
+**回调可以在对象的状态改变之前或之后触发指定的逻辑操作。**     
+对数据进行持久化操作时，可以调用钩子方法回调（回调方法可以在 Active Record 对象创建、保存、更新、删除、验证或从数据库中读出时[find,find_by,take,all... ]执行。），rails 提供的钩子主要有：  
+```
+#创建对象：  
+before_validation
+after_validation
+before_save
+around_save
+before_create
+around_create
+after_create
+after_save
 
+#更新对象：  
+before_validation
+after_validation
+before_save
+around_save
+before_update
+around_update
+after_update
+after_save
+
+#销毁对象：
+before_destroy
+around_destroy
+after_destroy
+
+after_initialize 
+
+after_find 
+after_find 回调由以下查询方法触发执行： 
+all
+first
+find
+find_by
+find_by_*
+find_by_*!
+find_by_sql
+last
+
+after_touch 
+
+下面的方法会触发执行回调：
+create
+create!
+decrement!
+destroy
+destroy!
+destroy_all
+increment!
+save
+save!
+save(validate: false)
+toggle!
+update_attribute
+update
+update!
+valid?
+
+
+```
 
