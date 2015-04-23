@@ -29,3 +29,18 @@ because of argument safety. Putting the variable directly into the conditions st
 > http://stackoverflow.com/questions/16644371/prevent-sql-injection-in-rails  
 
 3.soap ， restful 这些概念？ 
+
+
+4.Best practice: escape, or encodeURI / encodeURIComponent 
+You have three options:
+
+escape() will not encode: @*/+
+
+encodeURI() will not encode: ~!@#$&*()=:/,;?+'
+
+encodeURIComponent() will not encode: ~!*()'
+
+But in your case, if you want to pass a URL into a GET parameter of other page, you should use escape or encodeURIComponent, but not encodeURI.
+
+> http://stackoverflow.com/questions/75980/best-practice-escape-or-encodeuri-encodeuricomponent
+> http://stackoverflow.com/questions/332872/encode-url-in-javascript
