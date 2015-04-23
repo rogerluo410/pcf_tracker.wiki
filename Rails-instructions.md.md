@@ -4,6 +4,8 @@ Active Record         : http://guides.rubyonrails.org/active_record_querying.htm
 Ruby guide            : http://www.kuqin.com/rubycndocument/index.html   http://apidock.com/ruby/ (API) 
                         http://ruby-doc.com/docs/ProgrammingRuby/    
 Rails API             : http://api.rubyonrails.org/  
+top-10-mistakes-that-rails-programmers-make:  
+http://www.toptal.com/ruby-on-rails/top-10-mistakes-that-rails-programmers-make  
 
 1.  Creating a controller with a action:
 ------------------------------------------  
@@ -1321,5 +1323,4 @@ class Comment < ActiveRecord::Base
     unless: Proc.new { |comment| comment.post.ignore_comments? }
 end
 ```
-
 
