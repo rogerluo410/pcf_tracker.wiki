@@ -1329,4 +1329,54 @@ Action Controller http://guides.ruby-china.org/action_controller_overview.html
 本文介绍控制器的工作原理，以及控制器在`程序请求周期`内扮演的角色。  
 
 What is the effect about Controller in rails ?  
-The controller is in charge of 
+The controller is in charge of parsing requests. Action Controller 会代为处理大多数底层工作，使用易懂的约定，让整个过程清晰明了.  
+
+在大多数按照 REST 规范开发的程序中，控制器会接收请求（开发者不可见），从模型中获取数据，或把数据写入模型，再通过视图生成 HTML。如果控制器需要做其他操作，也没问题，以上只不过是控制器的主要作用。  
+
+**Rails 控制器的命名习惯是，最后一个单词使用复数形式. 控制器的命名习惯和模型不同，模型的名字习惯使用单数形式。**  
+
+1. Methods and Actions  
+程序接到请求时，路由决定运行哪个控制器和哪个动作，然后创建该控制器的实例，运行和动作同名的方法。  
+只有公开方法才被视为动作。所以最好减少对外可见的方法数量，例如辅助方法和过滤器方法。  
+
+2. Parameters  
+在控制器的动作中，往往需要获取用户发送的数据，或其他参数。在网页程序中参数分为两类。第一类随 URL 发送，叫做“请求参数”，即 URL 中 ? 符号后面的部分。第二类经常成为“POST 数据”，一般来自用户填写的表单。之所以叫做“POST 数据”是因为，只能随 HTTP POST 请求发送。Rails 不区分这两种参数，在控制器中都可通过 params Hash 获取：  
+
+  two types of parameters : 
+  (1)  URL 中 ? 符号后面的部分。 
+  (2)  POST 数据 
+
+GET /clients?ids[]=1&ids[]=2&ids[]=3  ==> 此时，params[:ids] 的值是 ["1", "2", "3"]。 `注意，参数的值始终是字符串，Rails 不会尝试转换类型。`  
+
+注意，params Hash 其实是 `ActiveSupport::HashWithIndifferentAccess` 的实例，虽和普通的 Hash 一样，但键名使用 Symbol 和字符串的效果一样。  
+
+2.1 JSON parameters  
+开发网页服务程序时，你会发现，接收 JSON 格式的参数更容易处理。如果请求的 Content-Type 报头是 application/json，Rails 会自动将其转换成 params Hash，按照常规的方法使用：  
+如果发送如下的 JSON 格式内容： 
+```
+{ "company": { "name": "acme", "address": "123 Carrot Street" } }
+```
+得到的是 params[:company] 就是 { "name" => "acme", "address" => "123 Carrot Street" }。  
+
+2.2 route parameters  
+params Hash 总有 :controller 和 :action 两个键，但获取这两个值应该使用 controller_name 和 action_name 方法。路由中定义的参数，例如 :id，也可通过 params Hash 获取。例如，假设有个客户列表，可以列出激活和禁用的客户。我们可以定义一个路由，捕获下面这个 URL 中的 :status 参数：  
+```
+get '/clients/:status' => 'clients#index', foo: 'bar'
+```
+在这个例子中，用户访问 /clients/active 时，params[:status] 的值是 "active"。同时，params[:foo] 的值也会被设为 "bar"，就像通过请求参数传入的一样。`params[:action] 也是一样，其值为 "index"`。  
+
+3. sessions & cookies  
+程序中的每个用户都有一个会话（session），可以存储少量数据，在多次请求中永久存储。会话只能在控制器和视图中使用，可以通过以下几种存储机制实现：  
+```
+ActionDispatch::Session::CookieStore：所有数据都存储在客户端
+ActionDispatch::Session::CacheStore：数据存储在 Rails 缓存里
+ActionDispatch::Session::ActiveRecordStore：使用 Active Record 把数据存储在数据库中（需要使用 activerecord-session_store gem）
+ActionDispatch::Session::MemCacheStore：数据存储在 Memcached 集群中（这是以前的实现方式，现在请改用 CacheStore）
+```
+
+所有存储机制都会用到一个 cookie，存储每个会话的 ID（必须使用 cookie，因为 Rails 不允许在 URL 中传递会话 ID，这么做不安全）。
+
+
+
+
+
