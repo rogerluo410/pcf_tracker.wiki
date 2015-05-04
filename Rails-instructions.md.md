@@ -1374,7 +1374,60 @@ ActionDispatch::Session::ActiveRecordStore：使用 Active Record 把数据存�
 ActionDispatch::Session::MemCacheStore：数据存储在 Memcached 集群中（这是以前的实现方式，现在请改用 CacheStore）
 ```
 
-所有存储机制都会用到一个 cookie，存储每个会话的 ID（必须使用 cookie，因为 Rails 不允许在 URL 中传递会话 ID，这么做不安全）。
+`所有存储机制都会用到一个 cookie`，存储每个会话的 ID（必须使用 cookie，因为 Rails 不允许在 URL 中传递会话 ID，这么做不安全）。
+> http://stackoverflow.com/questions/2588241/rails-sessions-current-practices 
+
+大多数存储机制都会使用这个 ID 在服务商查询会话数据，例如在数据库中查询。不过有个例外，即默认也是推荐使用的存储方式 CookieStore。CookieStore 把所有会话数据都存储在 cookie 中（如果需要，还是可以使用 ID）。CookieStore 的优点是轻量，而且在新程序中使用会话也不用额外的设置。cookie 中存储的数据会使用密令签名，以防篡改。cookie 会被加密，任何有权访问的人都无法读取其内容。（`如果修改了 cookie，Rails 会拒绝使用。`）  
+
+如果想使用其他的会话存储机制，可以在 config/initializers/session_store.rb 文件中设!  
+
+3.1 Obtain session  
+`会话是惰性加载的，如果不在动作中获取，不会自动加载。因此无需禁用会话，不获取即可。`  
+要想把数据存入会话，像 Hash 一样，给键赋值即可：  
+```
+class LoginsController < ApplicationController
+  # "Create" a login, aka "log the user in"
+  def create
+    if user = User.authenticate(params[:username], params[:password])
+      # Save the user ID in the session so it can be used in
+      # subsequent requests
+      session[:current_user_id] = user.id
+      redirect_to root_url
+    end
+  end
+end
+```  
+
+要从会话中删除数据，把键的值设为 nil 即可：  
+```
+class LoginsController < ApplicationController
+  # "Delete" a login, aka "log the user out"
+  def destroy
+    # Remove the user id from the session
+    @_current_user = session[:current_user_id] = nil
+    redirect_to root_url
+  end
+end
+```
+
+4. Filter 过滤器
+过滤器（filter）是一些方法，在控制器动作运行之前、之后，或者前后运行。   
+`过滤器会继承，如果在 ApplicationController 中定义了过滤器，那么程序的每个控制器都可使用。`  
+**前置过滤器有可能会终止请求循环。** 前置过滤器经常用来确保动作运行之前用户已经登录。这种过滤器的定义如下：  
+```
+class ApplicationController < ActionController::Base
+  before_action :require_login
+ 
+  private
+ 
+  def require_login
+    unless logged_in?
+      flash[:error] = "You must be logged in to access this section"
+      redirect_to new_login_url # halts request cycle
+    end
+  end
+end     
+```  
 
 
 
