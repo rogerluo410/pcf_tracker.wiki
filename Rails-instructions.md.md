@@ -1324,3 +1324,9 @@ class Comment < ActiveRecord::Base
 end
 ```
 
+Action Controller http://guides.ruby-china.org/action_controller_overview.html
+------------------------------------------------------
+本文介绍控制器的工作原理，以及控制器在`程序请求周期`内扮演的角色。  
+
+What is the effect about Controller in rails ?  
+The controller is in charge of 
