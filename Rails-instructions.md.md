@@ -1430,6 +1430,20 @@ end
 ```  
 
 
+Rails router http://guides.ruby-china.org/routing.html
+-------------------------------------------------------
 
+**限制生成的路由**  
+默认情况下，Rails 会为每个 REST 路由生成七个默认动作（index，show，new，create，edit，update 和 destroy）对应的路由。你可以使用 :only 和 :except 选项调整这种行为。:only 选项告知 Rails，只生成指定的路由：    
+```
+resources :photos, only: [:index, :show]  #此时，向 /photos 能发起 GET 请求，但不能发起 POST 请求（正常情况下由     create 动作处理）。
 
+resources :photos, except: :destroy   #此时，Rails 会生成除 destroy（向 /photos/:id 发起的 DELETE 请求）之外的所有常规路由。
+```
+
+**HTTP 方法约束**  
+一般情况下，应该使用 get、post、put、patch 和 delete 方法限制路由可使用的 HTTP 方法。如果使用 match 方法，可以通过 :via 选项一次指定多个 HTTP 方法：  
+```
+match 'photos', to: 'photos#show', via: [:get, :post]  
+```
 
