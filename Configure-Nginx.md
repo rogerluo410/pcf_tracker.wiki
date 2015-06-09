@@ -15,4 +15,3 @@ nginx.conf : Inside of /opt/nginx/conf   [default : /etc/nginx/...]
   `rails_env production;  `  
   `...  `  
  `}  `  
-1234545
